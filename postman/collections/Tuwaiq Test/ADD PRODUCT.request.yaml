@@ -1,0 +1,21 @@
+$kind: http-request
+description: "Create a product record and verify the name and price are saved as sent."
+url: https://jsonplaceholder.typicode.com/posts
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "_id": "6b21693eeb86d4b86d1cd702",
+        "name": "test",
+        "price": 1200
+    }
+order: 9000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test('Status code is 201 Created', () => pm.response.to.have.status(201));
+      const product = pm.response.json();
+      pm.test('Name and price are saved', () => { pm.expect(product.name).to.eql('test'); pm.expect(product.price).to.eql(1200); });
+      pm.test('Response has an id', () => pm.expect(product).to.have.property('id'));
