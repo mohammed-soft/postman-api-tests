@@ -1,0 +1,21 @@
+$kind: http-request
+description: "Replace post 1 with new data (PUT) and verify the title is updated and the id is unchanged."
+url: https://jsonplaceholder.typicode.com/posts/1
+method: PUT
+body:
+  type: json
+  content: |-
+    {
+        "userId": 1,
+        "id": 1,
+        "title": "updated title",
+        "body": "updated body"
+    }
+order: 5000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test('Status code is 200', () => pm.response.to.have.status(200));
+      const updated = pm.response.json();
+      pm.test('Title is updated and id stays 1', () => { pm.expect(updated.title).to.eql('updated title'); pm.expect(updated.id).to.eql(1); });
