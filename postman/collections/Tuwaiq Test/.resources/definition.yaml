@@ -1,0 +1,6 @@
+$kind: collection
+description: "QA API tests for JSONPlaceholder: CRUD requests (GET, POST, PUT, PATCH, DELETE), query parameters and a negative case, with automated Postman tests."
+scripts:
+  - type: http:afterResponse
+    code: pm.test('Response time is under 2000 ms', () => pm.expect(pm.response.responseTime).to.be.below(2000));
+    language: text/javascript
