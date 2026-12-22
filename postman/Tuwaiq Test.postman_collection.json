@@ -1,0 +1,408 @@
+{
+  "info": {
+    "name": "Tuwaiq Test",
+    "description": "QA API tests for JSONPlaceholder: CRUD requests (GET, POST, PUT, PATCH, DELETE), query parameters and a negative case, with automated Postman tests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('Response time is under 2000 ms', () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "GET USER",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "const posts = pm.response.json();",
+              "pm.test('Returns only post id 1', () => { pm.expect(posts).to.have.lengthOf(1); pm.expect(posts[0].id).to.eql(1); });",
+              "pm.test('Post has userId, id, title and body', () => pm.expect(posts[0]).to.have.all.keys('userId', 'id', 'title', 'body'));",
+              "pm.test('Content-Type is JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://jsonplaceholder.typicode.com/posts?id=1",
+          "protocol": "https",
+          "host": [
+            "jsonplaceholder",
+            "typicode",
+            "com"
+          ],
+          "path": [
+            "posts"
+          ],
+          "query": [
+            {
+              "key": "id",
+              "value": "1"
+            }
+          ]
+        },
+        "description": "Get one post by id using a query parameter (id=1) and verify status and fields."
+      }
+    },
+    {
+      "name": "GET ALL USERS",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "const posts = pm.response.json();",
+              "pm.test('Returns 100 posts', () => pm.expect(posts).to.have.lengthOf(100));",
+              "pm.test('Posts are sorted by id descending', () => { pm.expect(posts[0].id).to.eql(100); pm.expect(posts[99].id).to.eql(1); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://jsonplaceholder.typicode.com/posts?_sort=id&_order=desc",
+          "protocol": "https",
+          "host": [
+            "jsonplaceholder",
+            "typicode",
+            "com"
+          ],
+          "path": [
+            "posts"
+          ],
+          "query": [
+            {
+              "key": "_sort",
+              "value": "id"
+            },
+            {
+              "key": "_order",
+              "value": "desc"
+            }
+          ]
+        },
+        "description": "Get all posts sorted by id in descending order (_sort=id, _order=desc) and verify the full list of 100 posts is returned in the right order."
+      }
+    },
+    {
+      "name": "GET USER POSTS",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "const posts = pm.response.json();",
+              "pm.test('Returns 10 posts', () => pm.expect(posts).to.have.lengthOf(10));",
+              "pm.test('Every post belongs to userId 1', () => posts.forEach(p => pm.expect(p.userId).to.eql(1)));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://jsonplaceholder.typicode.com/posts?userId=1",
+          "protocol": "https",
+          "host": [
+            "jsonplaceholder",
+            "typicode",
+            "com"
+          ],
+          "path": [
+            "posts"
+          ],
+          "query": [
+            {
+              "key": "userId",
+              "value": "1"
+            }
+          ]
+        },
+        "description": "Filter posts by user using a query parameter (userId=1) and verify every result belongs to that user."
+      }
+    },
+    {
+      "name": "ADD USER",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201 Created', () => pm.response.to.have.status(201));",
+              "const created = pm.response.json();",
+              "pm.test('Sent data is saved', () => { pm.expect(created.userId).to.eql(110); pm.expect(created.title).to.eql('sunt aut facere repellat provident occaecati excepturi optio reprehenderit'); });",
+              "pm.test('Response has an id', () => pm.expect(created).to.have.property('id'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "https://jsonplaceholder.typicode.com/posts",
+          "protocol": "https",
+          "host": [
+            "jsonplaceholder",
+            "typicode",
+            "com"
+          ],
+          "path": [
+            "posts"
+          ]
+        },
+        "description": "Create a new post and verify it is created (201) with the data that was sent.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"userId\": 110,\n    \"id\": 110,\n    \"title\": \"sunt aut facere repellat provident occaecati excepturi optio reprehenderit\",\n    \"body\": \"quia et suscipit\\nsuscipit recusandae consequuntur expedita et cum\\nreprehenderit molestiae ut ut quas totam\\nnostrum rerum est autem sunt rem eveniet architecto\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "UPDATE USER",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "const updated = pm.response.json();",
+              "pm.test('Title is updated and id stays 1', () => { pm.expect(updated.title).to.eql('updated title'); pm.expect(updated.id).to.eql(1); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "https://jsonplaceholder.typicode.com/posts/1",
+          "protocol": "https",
+          "host": [
+            "jsonplaceholder",
+            "typicode",
+            "com"
+          ],
+          "path": [
+            "posts",
+            "1"
+          ]
+        },
+        "description": "Replace post 1 with new data (PUT) and verify the title is updated and the id is unchanged.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"userId\": 1,\n    \"id\": 1,\n    \"title\": \"updated title\",\n    \"body\": \"updated body\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "PATCH USER",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "const patched = pm.response.json();",
+              "pm.test('Only the title changes', () => { pm.expect(patched.title).to.eql('patched title'); pm.expect(patched.body).to.be.a('string').and.not.empty; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "https://jsonplaceholder.typicode.com/posts/1",
+          "protocol": "https",
+          "host": [
+            "jsonplaceholder",
+            "typicode",
+            "com"
+          ],
+          "path": [
+            "posts",
+            "1"
+          ]
+        },
+        "description": "Update only the title of post 1 (PATCH) and verify the other fields are kept.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"title\": \"patched title\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "DELETE USER",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response body is empty', () => pm.expect(pm.response.json()).to.eql({}));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "https://jsonplaceholder.typicode.com/posts/1",
+          "protocol": "https",
+          "host": [
+            "jsonplaceholder",
+            "typicode",
+            "com"
+          ],
+          "path": [
+            "posts",
+            "1"
+          ]
+        },
+        "description": "Delete post 1 and verify the API returns 200 with an empty body."
+      }
+    },
+    {
+      "name": "GET USER NOT FOUND",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "pm.test('No post is returned for id 9999', () => pm.expect(pm.response.json()).to.be.an('array').that.is.empty);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://jsonplaceholder.typicode.com/posts?id=9999",
+          "protocol": "https",
+          "host": [
+            "jsonplaceholder",
+            "typicode",
+            "com"
+          ],
+          "path": [
+            "posts"
+          ],
+          "query": [
+            {
+              "key": "id",
+              "value": "9999"
+            }
+          ]
+        },
+        "description": "Negative test: search for a post id that does not exist (id=9999) and verify no post is returned."
+      }
+    },
+    {
+      "name": "ADD PRODUCT",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201 Created', () => pm.response.to.have.status(201));",
+              "const product = pm.response.json();",
+              "pm.test('Name and price are saved', () => { pm.expect(product.name).to.eql('test'); pm.expect(product.price).to.eql(1200); });",
+              "pm.test('Response has an id', () => pm.expect(product).to.have.property('id'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "https://jsonplaceholder.typicode.com/posts",
+          "protocol": "https",
+          "host": [
+            "jsonplaceholder",
+            "typicode",
+            "com"
+          ],
+          "path": [
+            "posts"
+          ]
+        },
+        "description": "Create a product record and verify the name and price are saved as sent.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"_id\": \"6b21693eeb86d4b86d1cd702\",\n    \"name\": \"test\",\n    \"price\": 1200\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
