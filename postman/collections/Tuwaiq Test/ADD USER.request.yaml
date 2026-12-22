@@ -1,0 +1,22 @@
+$kind: http-request
+description: "Create a new post and verify it is created (201) with the data that was sent."
+url: https://jsonplaceholder.typicode.com/posts
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "userId": 110,
+        "id": 110,
+        "title": "sunt aut facere repellat provident occaecati excepturi optio reprehenderit",
+        "body": "quia et suscipit\nsuscipit recusandae consequuntur expedita et cum\nreprehenderit molestiae ut ut quas totam\nnostrum rerum est autem sunt rem eveniet architecto"
+    }
+order: 4000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test('Status code is 201 Created', () => pm.response.to.have.status(201));
+      const created = pm.response.json();
+      pm.test('Sent data is saved', () => { pm.expect(created.userId).to.eql(110); pm.expect(created.title).to.eql('sunt aut facere repellat provident occaecati excepturi optio reprehenderit'); });
+      pm.test('Response has an id', () => pm.expect(created).to.have.property('id'));
