@@ -1,0 +1,15 @@
+$kind: http-request
+description: "Filter posts by user using a query parameter (userId=1) and verify every result belongs to that user."
+url: https://jsonplaceholder.typicode.com/posts?userId=1
+method: GET
+queryParams:
+  userId: "1"
+order: 3000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test('Status code is 200', () => pm.response.to.have.status(200));
+      const posts = pm.response.json();
+      pm.test('Returns 10 posts', () => pm.expect(posts).to.have.lengthOf(10));
+      pm.test('Every post belongs to userId 1', () => posts.forEach(p => pm.expect(p.userId).to.eql(1)));
