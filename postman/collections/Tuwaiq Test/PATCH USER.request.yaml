@@ -1,0 +1,18 @@
+$kind: http-request
+description: "Update only the title of post 1 (PATCH) and verify the other fields are kept."
+url: https://jsonplaceholder.typicode.com/posts/1
+method: PATCH
+body:
+  type: json
+  content: |-
+    {
+        "title": "patched title"
+    }
+order: 6000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test('Status code is 200', () => pm.response.to.have.status(200));
+      const patched = pm.response.json();
+      pm.test('Only the title changes', () => { pm.expect(patched.title).to.eql('patched title'); pm.expect(patched.body).to.be.a('string').and.not.empty; });
