@@ -1,0 +1,13 @@
+$kind: http-request
+description: "Negative test: search for a post id that does not exist (id=9999) and verify no post is returned."
+url: https://jsonplaceholder.typicode.com/posts?id=9999
+method: GET
+queryParams:
+  id: "9999"
+order: 8000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test('Status code is 200', () => pm.response.to.have.status(200));
+      pm.test('No post is returned for id 9999', () => pm.expect(pm.response.json()).to.be.an('array').that.is.empty);
