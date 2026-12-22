@@ -1,0 +1,39 @@
+name: API Tests
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  newman-run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Newman
+        run: npm install -g newman@6 newman-reporter-htmlextra
+
+      - name: Run Postman collection
+        run: |
+          mkdir -p reports
+          newman run "postman/Tuwaiq Test.postman_collection.json" \
+            --reporters cli,json,htmlextra \
+            --reporter-json-export reports/results.json \
+            --reporter-htmlextra-export reports/report.html
+
+      - name: Write summary
+        if: always()
+        run: |
+          node -e '
+          const r = require("./reports/results.json").run.stats;
+          const s = `## API Test Results\n\n| Requests | Tests | Passed | Failed |\n|---|---|---|---|\n| ${r.requests.total} | ${r.assertions.total} | ${r.assertions.total - r.assertions.failed} | ${r.assertions.failed} |\n`;
+          require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, s);'
+
+      - name: Upload HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newman-report
+          path: reports
