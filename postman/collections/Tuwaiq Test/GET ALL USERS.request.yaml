@@ -1,0 +1,16 @@
+$kind: http-request
+description: "Get all posts sorted by id in descending order (_sort=id, _order=desc) and verify the full list of 100 posts is returned in the right order."
+url: https://jsonplaceholder.typicode.com/posts?_sort=id&_order=desc
+method: GET
+queryParams:
+  _sort: id
+  _order: desc
+order: 2000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test('Status code is 200', () => pm.response.to.have.status(200));
+      const posts = pm.response.json();
+      pm.test('Returns 100 posts', () => pm.expect(posts).to.have.lengthOf(100));
+      pm.test('Posts are sorted by id descending', () => { pm.expect(posts[0].id).to.eql(100); pm.expect(posts[99].id).to.eql(1); });
