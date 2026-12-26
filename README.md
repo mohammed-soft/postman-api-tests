@@ -1,6 +1,6 @@
 # Postman API Tests – Tuwaiq Test
 
-[![API Tests](https://github.com/mohammed-soft/postman-api-tests/actions/workflows/newman.yml/badge.svg)](https://github.com/mohammed-soft/postman-api-tests/actions/workflows/newman.yml)
+[![API Tests](https://github.com/mohammed-a-alzahrani/postman-api-tests/actions/workflows/newman.yml/badge.svg)](https://github.com/mohammed-a-alzahrani/postman-api-tests/actions/workflows/newman.yml)
 
 My Postman collection from the Tuwaiq QA bootcamp, tested against [JSONPlaceholder](https://jsonplaceholder.typicode.com) (a free fake REST API) and run automatically with Newman on GitHub Actions.
 
